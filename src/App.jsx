@@ -1,43 +1,66 @@
-import React from "react";
+import { useEffect } from "react";
 import Navbar from "./Components/Navbar";
 import Hero from "./Components/Hero";
-
 import AboutSection from "./Components/AboutSection";
 import EventCards from "./Components/EventCards";
-import LogoCarousel from "./Components/LogoCarousel";
 import SpeakersSection from "./Components/SpeakersSection";
 import SpeakersHeading from "./Components/SpeakersHeading";
-import TeamMembers from "./Components/TeamMembers";
 import ScheduleComponent from "./Components/ScheduleComponent";
 import TeamComponents from "./Components/TeamComponents";
-import MoreInfo from "./Components/MoreInfo";
-import EventCardInfo from "./Components/EventCardInfo";
-
 import PhotoText from "./Components/PhotoText";
 import PhotoGallery from "./Components/PhotoGallery";
 import CallToAction from "./Components/CallToAction";
 import Footer from "./Components/Footer";
 
 export default function App() {
-  return (
-    <div>
-      <Navbar />
+  useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      return;
+    }
 
-      <Hero />
-      <LogoCarousel />
-      <AboutSection />
-      <EventCards />
-      <SpeakersSection />
-      <SpeakersHeading />
-      <TeamMembers />
-      <ScheduleComponent />
-      <TeamComponents />
-      <MoreInfo />
-      <EventCardInfo />
-      <PhotoText />
-      <PhotoGallery />
-      <CallToAction />
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+    );
+
+    const targets = document.querySelectorAll("[data-reveal]");
+    targets.forEach((target) => {
+      target.classList.add("reveal-ready");
+      observer.observe(target);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <Navbar />
+      <main id="main-content">
+        <Hero />
+        <AboutSection />
+        <EventCards />
+        <SpeakersHeading />
+        <SpeakersSection />
+        <ScheduleComponent />
+        <TeamComponents />
+        <PhotoText />
+        <PhotoGallery />
+        <CallToAction />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }
